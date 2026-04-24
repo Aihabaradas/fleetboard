@@ -1,0 +1,82 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>SolidGPS Fleet Dashboard</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+            header { background: #1a1a1a; color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+            .container { display: flex; flex: 1; overflow: hidden; }
+            #map { flex: 2; height: 100%; }
+            #sidebar { flex: 1; overflow-y: auto; background: #f4f4f4; border-left: 1px solid #ddd; padding: 1rem; }
+            .summary-card { display: flex; gap: 10px; margin-bottom: 1rem; }
+            .badge { padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; color: white; }
+            .active { background: #28a745; } .idle { background: #ffc107; color: black; } 
+            .offline { background: #6c757d; } .low_battery { background: #dc3545; }
+            .device-item { background: white; padding: 10px; margin-bottom: 8px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+            h2 { margin-top: 0; }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Fleet Dashboard</h1>
+            <div class="summary-card">
+                <span class="badge active">Active: 11</span>
+                <span class="badge idle">Idle: 6</span>
+                <span class="badge offline">Offline: 11</span>
+                <span class="badge low_battery">Low Battery: 6</span>
+            </div>
+        </header>
+        <div class="container">
+            <div id="map"></div>
+            <div id="sidebar">
+                <h2>Device List</h2>
+                <div id="device-list"></div>
+            </div>
+        </div>
+
+        <script>
+            const devices = [{"device_id": "TRK001", "name": "CityFleet SUV 1", "status": "offline", "battery_pct": "1", "lat": "-33.821841", "lon": "151.002574", "last_seen": "2026-04-23 18:32:00", "location": "Parramatta", "time_ago": "17h 39m ago"}, {"device_id": "TRK002", "name": "FastFreight Van 2", "status": "active", "battery_pct": "79", "lat": "-33.821625", "lon": "151.000691", "last_seen": "2026-04-24 08:59:00", "location": "Parramatta", "time_ago": "3h 12m ago"}, {"device_id": "TRK003", "name": "SunRoute Van 3", "status": "offline", "battery_pct": "0", "lat": "-33.884341", "lon": "151.25109", "last_seen": "2026-04-23 12:42:00", "location": "Bondi Junction", "time_ago": "23h 29m ago"}, {"device_id": "TRK004", "name": "PrimeLogistics Truck 4", "status": "offline", "battery_pct": "0", "lat": "-33.814093", "lon": "150.996131", "last_seen": "2026-04-24 00:28:00", "location": "Parramatta", "time_ago": "11h 43m ago"}, {"device_id": "TRK005", "name": "SunRoute SUV 5", "status": "active", "battery_pct": "88", "lat": "-31.945442", "lon": "115.855392", "last_seen": "2026-04-24 08:58:00", "location": "Perth CBD", "time_ago": "3h 13m ago"}, {"device_id": "TRK006", "name": "SunRoute Truck 6", "status": "idle", "battery_pct": "62", "lat": "-31.947106", "lon": "115.86153", "last_seen": "2026-04-24 08:49:00", "location": "Perth CBD", "time_ago": "3h 22m ago"}, {"device_id": "TRK007", "name": "CityFleet Ute 7", "status": "low_battery", "battery_pct": "9", "lat": "-37.81415", "lon": "144.969875", "last_seen": "2026-04-24 08:57:00", "location": "Melbourne CBD", "time_ago": "3h 14m ago"}, {"device_id": "TRK008", "name": "PrimeLogistics Ute 8", "status": "idle", "battery_pct": "38", "lat": "-34.43449", "lon": "150.889904", "last_seen": "2026-04-24 08:11:00", "location": "Wollongong", "time_ago": "4h 0m ago"}, {"device_id": "TRK009", "name": "CityFleet Truck 9", "status": "low_battery", "battery_pct": "5", "lat": "-33.845111", "lon": "151.20519", "last_seen": "2026-04-24 08:56:00", "location": "North Sydney", "time_ago": "3h 15m ago"}, {"device_id": "TRK010", "name": "CityFleet Ute 10", "status": "low_battery", "battery_pct": "7", "lat": "-33.834767", "lon": "151.207668", "last_seen": "2026-04-24 09:00:00", "location": "North Sydney", "time_ago": "3h 11m ago"}, {"device_id": "TRK011", "name": "AusBuild Ute 11", "status": "offline", "battery_pct": "4", "lat": "-32.05215", "lon": "115.7631", "last_seen": "2026-04-23 15:03:00", "location": "Fremantle", "time_ago": "21h 8m ago"}, {"device_id": "TRK012", "name": "PrimeLogistics Ute 12", "status": "low_battery", "battery_pct": "2", "lat": "-33.418646", "lon": "151.35029", "last_seen": "2026-04-24 09:00:00", "location": "Central Coast", "time_ago": "3h 11m ago"}, {"device_id": "TRK013", "name": "SunRoute Van 13", "status": "offline", "battery_pct": "5", "lat": "-33.86175", "lon": "151.206987", "last_seen": "2026-04-23 20:10:00", "location": "Sydney CBD", "time_ago": "16h 1m ago"}, {"device_id": "TRK014", "name": "PrimeLogistics Sedan 14", "status": "low_battery", "battery_pct": "1", "lat": "-33.426931", "lon": "151.338362", "last_seen": "2026-04-24 08:59:00", "location": "Central Coast", "time_ago": "3h 12m ago"}, {"device_id": "TRK015", "name": "PrimeLogistics SUV 15", "status": "active", "battery_pct": "36", "lat": "-37.561409", "lon": "143.856434", "last_seen": "2026-04-24 08:57:00", "location": "Ballarat", "time_ago": "3h 14m ago"}, {"device_id": "TRK016", "name": "FastFreight Truck 16", "status": "idle", "battery_pct": "68", "lat": "-37.554876", "lon": "143.844715", "last_seen": "2026-04-24 08:33:00", "location": "Ballarat", "time_ago": "3h 38m ago"}, {"device_id": "TRK017", "name": "CityFleet Ute 17", "status": "idle", "battery_pct": "99", "lat": "-33.869041", "lon": "151.210726", "last_seen": "2026-04-24 08:41:00", "location": "Sydney CBD", "time_ago": "3h 30m ago"}, {"device_id": "TRK018", "name": "FastFreight SUV 18", "status": "active", "battery_pct": "33", "lat": "-31.952592", "lon": "115.861561", "last_seen": "2026-04-24 08:57:00", "location": "Perth CBD", "time_ago": "3h 14m ago"}, {"device_id": "TRK019", "name": "AusBuild Sedan 19", "status": "active", "battery_pct": "73", "lat": "-31.952222", "lon": "115.858884", "last_seen": "2026-04-24 08:55:00", "location": "Perth CBD", "time_ago": "3h 16m ago"}, {"device_id": "TRK020", "name": "AusBuild Ute 20", "status": "offline", "battery_pct": "0", "lat": "-33.831245", "lon": "151.20555", "last_seen": "2026-04-24 01:30:00", "location": "North Sydney", "time_ago": "10h 41m ago"}, {"device_id": "TRK021", "name": "CityFleet SUV 21", "status": "active", "battery_pct": "28", "lat": "-32.06248", "lon": "115.763623", "last_seen": "2026-04-24 09:00:00", "location": "Fremantle", "time_ago": "3h 11m ago"}, {"device_id": "TRK022", "name": "CityFleet SUV 22", "status": "active", "battery_pct": "24", "lat": "-42.88408", "lon": "147.329351", "last_seen": "2026-04-24 08:59:00", "location": "Hobart CBD", "time_ago": "3h 12m ago"}, {"device_id": "TRK023", "name": "PrimeLogistics Sedan 23", "status": "offline", "battery_pct": "3", "lat": "-33.885917", "lon": "151.25689", "last_seen": "2026-04-24 03:49:00", "location": "Bondi Junction", "time_ago": "8h 22m ago"}, {"device_id": "TRK024", "name": "CityFleet Sedan 24", "status": "low_battery", "battery_pct": "5", "lat": "-33.803265", "lon": "151.180482", "last_seen": "2026-04-24 09:00:00", "location": "Chatswood", "time_ago": "3h 11m ago"}, {"device_id": "TRK025", "name": "FastFreight SUV 25", "status": "active", "battery_pct": "81", "lat": "-33.743784", "lon": "150.694652", "last_seen": "2026-04-24 09:00:00", "location": "Penrith", "time_ago": "3h 11m ago"}, {"device_id": "TRK026", "name": "CityFleet Truck 26", "status": "active", "battery_pct": "82", "lat": "-33.835861", "lon": "151.202678", "last_seen": "2026-04-24 08:58:00", "location": "North Sydney", "time_ago": "3h 13m ago"}, {"device_id": "TRK027", "name": "FastFreight SUV 27", "status": "offline", "battery_pct": "1", "lat": "-31.946035", "lon": "115.857775", "last_seen": "2026-04-23 13:50:00", "location": "Perth CBD", "time_ago": "22h 21m ago"}, {"device_id": "TRK028", "name": "SunRoute Sedan 28", "status": "idle", "battery_pct": "45", "lat": "-37.558362", "lon": "143.845928", "last_seen": "2026-04-24 08:03:00", "location": "Ballarat", "time_ago": "4h 8m ago"}, {"device_id": "TRK029", "name": "FastFreight SUV 29", "status": "offline", "battery_pct": "5", "lat": "-33.864158", "lon": "151.208856", "last_seen": "2026-04-24 07:01:00", "location": "Sydney CBD", "time_ago": "5h 10m ago"}, {"device_id": "TRK030", "name": "PrimeLogistics Truck 30", "status": "offline", "battery_pct": "3", "lat": "-38.156611", "lon": "144.355335", "last_seen": "2026-04-23 20:05:00", "location": "Geelong", "time_ago": "16h 6m ago"}, {"device_id": "TRK031", "name": "", "status": "active", "battery_pct": "", "lat": "", "lon": "", "last_seen": "2026-04-24 08:45:00", "location": "Perth CBD", "time_ago": "3h 26m ago"}, {"device_id": "TRK032", "name": "FastFreight Van 32", "status": "maintenance", "battery_pct": "72", "lat": "-33.8700", "lon": "151.2100", "last_seen": "2026-04-24 07:30:00", "location": "Sydney CBD", "time_ago": "4h 41m ago"}, {"device_id": "TRK033", "name": "CityFleet Truck 33", "status": "active", "battery_pct": "150", "lat": "-37.8140", "lon": "144.9630", "last_seen": "2026-04-24 09:05:00", "location": "Melbourne CBD", "time_ago": "3h 6m ago"}, {"device_id": "TRK034", "name": "AusBuild Ute 34", "status": "offline", "battery_pct": "12", "lat": "not_a_lat", "lon": "153.0251", "last_seen": "2026-04-24 06:00:00", "location": "Brisbane CBD", "time_ago": "6h 11m ago"}, {"device_id": "TRK035", "name": "SunRoute SUV 35", "status": "idle", "battery_pct": "-5", "lat": "-27.4700", "lon": "153.0255", "last_seen": "2027-06-15 14:00:00", "location": "Brisbane CBD", "time_ago": "11m ago"}];
+            const map = L.map('map').setView([-25.2744, 133.7751], 4);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            const colors = {
+                'active': '#28a745',
+                'idle': '#ffc107',
+                'offline': '#6c757d',
+                'low_battery': '#dc3545'
+            };
+
+            const listContainer = document.getElementById('device-list');
+
+            devices.forEach(d => {
+                const marker = L.circleMarker([d.lat, d.lon], {
+                    color: colors[d.status] || '#000',
+                    fillColor: colors[d.status] || '#000',
+                    fillOpacity: 0.8,
+                    radius: 8
+                }).addTo(map);
+                
+                marker.bindPopup(`<b>${d.name}</b><br>Status: ${d.status}<br>Battery: ${d.battery_pct}%`);
+
+                const item = document.createElement('div');
+                item.className = 'device-item';
+                item.innerHTML = `
+                    <strong>${d.name}</strong> <small>(${d.device_id})</small><br>
+                    <span class="badge ${d.status}">${d.status}</span> 
+                    <span>🔋 ${d.battery_pct}%</span><br>
+                    <small>Last seen: ${d.time_ago} in ${d.location}</small>
+                `;
+                listContainer.appendChild(item);
+            });
+        </script>
+    </body>
+    </html>
+    
